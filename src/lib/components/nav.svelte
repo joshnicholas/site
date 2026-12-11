@@ -32,7 +32,7 @@
   <div class="navblock" style={csso}>
     <ul class="navlinks">
       <li><a rel="me" href="/">scribbles</a></li>
-      <li><a href="https://links.joshnicholas.com/">links</a></li>
+      <!-- <li><a href="https://links.joshnicholas.com/">links</a></li> -->
       <li><a rel="me" href="http://joshnicholas.blog/">blog</a></li>
       <li><a rel="me" href="/journalism">journalism</a></li>
       <li><a rel="me" href="/about">about</a></li>
