@@ -12,7 +12,7 @@
       // $:console.log(userSelected)
   </script>
 
-<div id='sortRow' class="flex justify-between text-l font-semibold px-10" style='padding-top:0.5rem;'>
+<div id='sortRow' class="flex justify-between font-semibold px-10" style='padding-top:0.5rem;'>
 
   {#each options as option}
   <!-- <div> -->
@@ -35,6 +35,10 @@
 
 #sortRow {
   /* border-bottom: 2px solid */
+  /* Matches the bottom nav's link size — was previously `text-l`, which
+     isn't a real Tailwind utility, so this never actually had an explicit
+     size before. */
+  font-size: var(--bar-font-size);
 }
 
 
@@ -129,6 +133,8 @@
         transition: background 0.3s ease-out;
     }
 
+/* Pulse animation removed per design request — kept here, disabled, in case
+   it's wanted back.
 @keyframes radio-pulse {
   from {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-color) 80%, transparent);
@@ -142,13 +148,14 @@ input[type="radio"]:checked + label::before {
   border: 1px solid var(--gray, #ccc);
   border-radius: 50%;
   animation: radio-pulse 1.6s ease-out infinite;
-}    
+}
 
 @media (prefers-reduced-motion: reduce) {
   input[type="radio"]:checked + label::before {
     animation: none;
   }
 }
+*/
   
     input[type="radio"] + label::after {
       transition: transform 0.2s ease-out;

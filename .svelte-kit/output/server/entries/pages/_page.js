@@ -6360,7 +6360,7 @@ const data = [
     webp_path: "134ScribblingfromDublincastle--------3.webp"
   }
 ];
-const prerender = false;
+const prerender = true;
 async function load({ fetch, params }) {
   return {
     data

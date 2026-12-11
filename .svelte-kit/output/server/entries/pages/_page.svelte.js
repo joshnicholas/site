@@ -1,16 +1,19 @@
-import { z as attr_style, K as attr, N as stringify, O as ensure_array_like, F as bind_props, y as derived } from "../../chunks/index2.js";
+import { z as attr_style, K as attr, N as stringify, O as ensure_array_like, y as derived } from "../../chunks/index2.js";
 import { R as Radio } from "../../chunks/radio.js";
 import { descending, shuffle } from "d3-array";
 import { timeParse, timeFormat } from "d3-time-format";
 import rough from "roughjs";
+import "clsx";
+import { S as Seo } from "../../chunks/Seo.js";
 const borderColors = ["#ffb6c5", "#ffbb95", "#f2c877", "#c5d882", "#91e2ad", "#75e1de", "#91d8ff", "#c3c9ff", "#efbcf0"];
 function getRandomBorderColor() {
   return borderColors[Math.floor(Math.random() * borderColors.length)];
 }
 function Card($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
-    let { row, index } = $$props;
+    let { row, index, eager = false } = $$props;
     let borderColor = getRandomBorderColor();
+    let inView = eager;
     timeParse("%Y-%m-%d");
     timeFormat("%b %Y");
     const SKETCH_ROUGHNESS = 3;
@@ -46,7 +49,14 @@ function Card($$renderer, $$props) {
       });
       sketchyPaths.push(...generator.toPaths(sketchyRect));
     }
-    $$renderer2.push(`<button type="button" class="border-0 p-0 bg-transparent cursor-pointer w-full block relative"${attr_style(`color:${stringify(borderColor)};aspect-ratio:${stringify(outerW)}/${stringify(outerH)};`)}><img class="cardy block svelte-1u0xoi6"${attr("id", index)}${attr("width", w)}${attr("height", h)}${attr_style(`position:absolute;left:${stringify(photoLeftPct)}%;top:${stringify(photoTopPct)}%;width:${stringify(photoWidthPct)}%;height:${stringify(photoHeightPct)}%;`)}${attr("src", `/images/${stringify(row["webp_path"])}`)}${attr("alt", row["Title"])} decoding="async"${attr("fetchpriority", index < 3 ? "high" : "auto")}/> <svg class="sketchy-border svelte-1u0xoi6"${attr("viewBox", `${stringify(-20)} ${stringify(-20)} ${stringify(outerW)} ${stringify(outerH)}`)} preserveAspectRatio="none" aria-hidden="true"><!--[-->`);
+    $$renderer2.push(`<button type="button" class="border-0 p-0 bg-transparent cursor-pointer w-full block relative"${attr_style(`color:${stringify(borderColor)};aspect-ratio:${stringify(outerW)}/${stringify(outerH)};`)}>`);
+    if (inView) {
+      $$renderer2.push("<!--[0-->");
+      $$renderer2.push(`<img class="cardy block svelte-1u0xoi6"${attr("id", index)}${attr("width", w)}${attr("height", h)}${attr_style(`position:absolute;left:${stringify(photoLeftPct)}%;top:${stringify(photoTopPct)}%;width:${stringify(photoWidthPct)}%;height:${stringify(photoHeightPct)}%;`)}${attr("src", `/images/${stringify(row["webp_path"])}`)}${attr("alt", row["Title"])} decoding="async"${attr("fetchpriority", index < 3 ? "high" : "auto")}/>`);
+    } else {
+      $$renderer2.push("<!--[-1-->");
+    }
+    $$renderer2.push(`<!--]--> <svg class="sketchy-border svelte-1u0xoi6"${attr("viewBox", `${stringify(-20)} ${stringify(-20)} ${stringify(outerW)} ${stringify(outerH)}`)} preserveAspectRatio="none" aria-hidden="true"><!--[-->`);
     const each_array = ensure_array_like(sketchyPaths);
     for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
       let p = each_array[$$index];
@@ -59,73 +69,9 @@ function Card($$renderer, $$props) {
     $$renderer2.push(`<!--]--></button>`);
   });
 }
-function IndexSlider($$renderer, $$props) {
+function InfiniteScrollSentinel($$renderer, $$props) {
   $$renderer.component(($$renderer2) => {
-    let {
-      sortedData,
-      selectedIndex = 0,
-      increment = 12,
-      indexBelow = false,
-      scrolly = null
-    } = $$props;
-    const minIndex = derived(() => 0);
-    const maxIndex = derived(() => sortedData.length - 1);
-    const indexPosition = derived(() => (selectedIndex - minIndex()) / (maxIndex() - minIndex()) * 100);
-    const SKETCH_ROUGHNESS = 1.5;
-    const SKETCH_BOWING = 1;
-    const SKETCH_STROKE_WIDTH = 3;
-    const SKETCH_MAX_OFFSET = 2.5;
-    const SKETCH_PASSES = 1;
-    const SKETCH_WAVES = 6;
-    const TRACK_H = 48;
-    const TRACK_MARGIN = 14;
-    const THUMB_RADIUS = 9;
-    const REFERENCE_W = 1e3;
-    const SKETCH_SEED = 42;
-    const generator = rough.generator();
-    const allPasses = (() => {
-      const paths = [];
-      const points = [];
-      for (let i = 0; i <= SKETCH_WAVES; i++) {
-        points.push([
-          TRACK_MARGIN + (REFERENCE_W - TRACK_MARGIN * 2) * i / SKETCH_WAVES,
-          TRACK_H / 2
-        ]);
-      }
-      for (let i = 0; i < SKETCH_PASSES; i++) {
-        const path = generator.linearPath(points, {
-          roughness: SKETCH_ROUGHNESS,
-          bowing: SKETCH_BOWING,
-          maxRandomnessOffset: SKETCH_MAX_OFFSET,
-          stroke: "currentColor",
-          strokeWidth: SKETCH_STROKE_WIDTH,
-          disableMultiStroke: true,
-          preserveVertices: true,
-          // keeps segment joints connected (no gaps between waves)
-          seed: SKETCH_SEED + i
-        });
-        paths.push(...generator.toPaths(path));
-      }
-      return paths;
-    })();
-    let thumbY = TRACK_H / 2;
-    const marginPct = TRACK_MARGIN / REFERENCE_W * 100;
-    const thumbLeftPct = derived(() => marginPct + indexPosition() / 100 * (100 - marginPct * 2));
-    $$renderer2.push(`<div class="mt-2.5 w-full flex items-center gap-2 py-5"><button class="cursor-pointer hover:opacity-70 select-none font-medium svelte-1rgccp9"${attr("disabled", selectedIndex <= minIndex(), true)}>Prev</button> <div class="flex-1 relative px-6 slider-track-wrap svelte-1rgccp9"><svg class="sketchy-track svelte-1rgccp9"${attr("viewBox", `0 0 ${stringify(REFERENCE_W)} ${stringify(TRACK_H)}`)} preserveAspectRatio="none" aria-hidden="true">`);
-    if (allPasses.length > 0) {
-      $$renderer2.push("<!--[0-->");
-      $$renderer2.push(`<path${attr("d", allPasses[0].d)}${attr("stroke", allPasses[0].stroke)}${attr("stroke-width", allPasses[0].strokeWidth)} fill="none" stroke-linecap="round" stroke-linejoin="round"></path><!--[-->`);
-      const each_array = ensure_array_like(allPasses.slice(1));
-      for (let i = 0, $$length = each_array.length; i < $$length; i++) {
-        let p = each_array[i];
-        $$renderer2.push(`<path${attr("d", p.d)}${attr("stroke", p.stroke)}${attr("stroke-width", p.strokeWidth)}${attr("fill", p.fill ?? "none")} stroke-linecap="round" stroke-linejoin="round"></path>`);
-      }
-      $$renderer2.push(`<!--]-->`);
-    } else {
-      $$renderer2.push("<!--[-1-->");
-    }
-    $$renderer2.push(`<!--]--></svg> <div class="thumb-bounds svelte-1rgccp9"><div class="sketchy-thumb svelte-1rgccp9"${attr_style(`left:${stringify(thumbLeftPct())}%;top:${stringify(thumbY)}px;width:${stringify(THUMB_RADIUS * 2)}px;height:${stringify(THUMB_RADIUS * 2)}px;margin-left:-${stringify(THUMB_RADIUS)}px;margin-top:-${stringify(THUMB_RADIUS)}px;`)}></div></div> <input type="range" class="index-slider w-full cursor-pointer bg-transparent appearance-none svelte-1rgccp9"${attr("min", minIndex())}${attr("max", maxIndex())} step="1"${attr("value", selectedIndex)}/></div> <button class="cursor-pointer hover:opacity-70 select-none font-medium svelte-1rgccp9"${attr("disabled", selectedIndex >= maxIndex(), true)}>Next</button></div>`);
-    bind_props($$props, { selectedIndex });
+    $$renderer2.push(`<div aria-hidden="true" style="height:1px;"></div>`);
   });
 }
 function ImageSet($$renderer, $$props) {
@@ -134,71 +80,54 @@ function ImageSet($$renderer, $$props) {
     let firstImage = 0;
     Math.min(pageLimit, datah?.length ?? 0);
     datah?.length ?? 0;
-    let rows = datah ? datah.slice(0, Math.min(pageLimit, datah.length)) : [];
-    let scrolly = void 0;
     let currentIndex = 0;
+    const INFINITE_BATCH = pageLimit;
+    let renderCount = Math.min(INFINITE_BATCH, datah?.length ?? 0);
+    let rows = derived(() => datah ? datah.slice(0, renderCount) : []);
     const columns = derived(() => [
-      rows.map((row, i) => ({ row, i })).filter((_, i) => i % 3 === 0),
-      rows.map((row, i) => ({ row, i })).filter((_, i) => i % 3 === 1),
-      rows.map((row, i) => ({ row, i })).filter((_, i) => i % 3 === 2)
+      rows().map((row, i) => ({ row, i })).filter((_, i) => i % 3 === 0),
+      rows().map((row, i) => ({ row, i })).filter((_, i) => i % 3 === 1),
+      rows().map((row, i) => ({ row, i })).filter((_, i) => i % 3 === 2)
     ]);
     let columnOffsets = [0, 0, 0];
     let clusterClearance = 0;
-    let $$settled = true;
-    let $$inner_renderer;
-    function $$render_inner($$renderer3) {
-      $$renderer3.push(`<div></div> <div class="container mx-auto pb-2.5">`);
-      IndexSlider($$renderer3, {
-        sortedData: datah,
-        scrolly,
-        get selectedIndex() {
-          return currentIndex;
-        },
-        set selectedIndex($$value) {
-          currentIndex = $$value;
-          $$settled = false;
-        }
+    $$renderer2.push(`<div></div>  <div class="container mx-auto md:hidden"><!--[-->`);
+    const each_array = ensure_array_like(rows());
+    for (let index = 0, $$length = each_array.length; index < $$length; index++) {
+      let row = each_array[index];
+      $$renderer2.push(`<div class="mb-5">`);
+      Card($$renderer2, {
+        index,
+        row,
+        eager: index < pageLimit,
+        currentIndex,
+        selected: currentIndex === firstImage + index
       });
-      $$renderer3.push(`<!----></div> <div class="container mx-auto md:hidden"><!--[-->`);
-      const each_array = ensure_array_like(rows);
-      for (let index = 0, $$length = each_array.length; index < $$length; index++) {
-        let row = each_array[index];
-        $$renderer3.push(`<div class="mb-5">`);
-        Card($$renderer3, {
-          index,
-          row,
-          currentIndex,
-          selected: currentIndex === firstImage + index
-        });
-        $$renderer3.push(`<!----></div>`);
-      }
-      $$renderer3.push(`<!--]--></div> <div class="container mx-auto hidden md:flex gap-5 items-center"${attr_style(`padding-top: ${stringify(clusterClearance)}px; padding-bottom: ${stringify(clusterClearance)}px`)}><!--[-->`);
-      const each_array_1 = ensure_array_like(columns());
-      for (let c = 0, $$length = each_array_1.length; c < $$length; c++) {
-        let col = each_array_1[c];
-        $$renderer3.push(`<div class="flex-1"${attr_style(`transform: translateY(${stringify(columnOffsets[c])}px)`)}><!--[-->`);
-        const each_array_2 = ensure_array_like(col);
-        for (let $$index_1 = 0, $$length2 = each_array_2.length; $$index_1 < $$length2; $$index_1++) {
-          let { row, i } = each_array_2[$$index_1];
-          $$renderer3.push(`<div class="mb-5">`);
-          Card($$renderer3, {
-            index: i,
-            row,
-            currentIndex,
-            selected: currentIndex === firstImage + i
-          });
-          $$renderer3.push(`<!----></div>`);
-        }
-        $$renderer3.push(`<!--]--></div>`);
-      }
-      $$renderer3.push(`<!--]--></div> <div class="container mx-auto pb-2.5"><div class="mt-1.5 w-full flex items-center justify-between py-2.5"><button class="cursor-pointer hover:opacity-70 select-none font-medium svelte-1fopwo1"${attr("disabled", currentIndex <= 0, true)}>Prev</button> <button class="cursor-pointer hover:opacity-70 select-none font-medium svelte-1fopwo1"${attr("disabled", currentIndex >= datah.length - 1, true)}>Next</button></div></div>`);
+      $$renderer2.push(`<!----></div>`);
     }
-    do {
-      $$settled = true;
-      $$inner_renderer = $$renderer2.copy();
-      $$render_inner($$inner_renderer);
-    } while (!$$settled);
-    $$renderer2.subsume($$inner_renderer);
+    $$renderer2.push(`<!--]--></div> <div class="container mx-auto hidden md:flex gap-5 items-center"${attr_style(`padding-top: ${stringify(clusterClearance)}px; padding-bottom: ${stringify(clusterClearance)}px`)}><!--[-->`);
+    const each_array_1 = ensure_array_like(columns());
+    for (let c = 0, $$length = each_array_1.length; c < $$length; c++) {
+      let col = each_array_1[c];
+      $$renderer2.push(`<div class="flex-1"${attr_style(`transform: translateY(${stringify(columnOffsets[c])}px)`)}><!--[-->`);
+      const each_array_2 = ensure_array_like(col);
+      for (let $$index_1 = 0, $$length2 = each_array_2.length; $$index_1 < $$length2; $$index_1++) {
+        let { row, i } = each_array_2[$$index_1];
+        $$renderer2.push(`<div class="mb-5">`);
+        Card($$renderer2, {
+          index: i,
+          row,
+          eager: i < pageLimit,
+          currentIndex,
+          selected: currentIndex === firstImage + i
+        });
+        $$renderer2.push(`<!----></div>`);
+      }
+      $$renderer2.push(`<!--]--></div>`);
+    }
+    $$renderer2.push(`<!--]--></div>  `);
+    InfiniteScrollSentinel($$renderer2);
+    $$renderer2.push(`<!---->`);
   });
 }
 function _page($$renderer, $$props) {
@@ -269,7 +198,12 @@ function _page($$renderer, $$props) {
     let $$settled = true;
     let $$inner_renderer;
     function $$render_inner($$renderer3) {
-      $$renderer3.push(`<div class="container mx-auto">`);
+      Seo($$renderer3, {
+        title: "Josh Nicholas — Scribbles",
+        description: "A growing collection of daily sketches and scribbles by Josh Nicholas, data journalist.",
+        path: "/"
+      });
+      $$renderer3.push(`<!----> <div class="container mx-auto top-bar pb-2 svelte-1uha8ag">`);
       Radio($$renderer3, {
         options,
         get sortBy() {

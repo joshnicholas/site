@@ -2,11 +2,38 @@
 import { timeParse, timeFormat } from 'd3-time-format'
 import { getRandomBorderColor } from '$lib/config/colors.js'
 import rough from 'roughjs'
+import { onMount } from 'svelte'
 
-let { row, index } = $props();
+// `eager`: render immediately without waiting on the IntersectionObserver —
+// used for the first on-screen batch so they show up in the prerendered
+// HTML/first paint instead of popping in after hydration.
+let { row, index, eager = false } = $props();
 
 let showText = $state(false)
 let borderColor = getRandomBorderColor()
+
+// Only mount the real <img> once this card is near the viewport, so an
+// infinite-scrolling feed of hundreds of images doesn't fetch/decode them
+// all at once. A generous rootMargin keeps a handful loaded just before and
+// after what's currently on screen. Once loaded it stays loaded (no
+// re-unmounting), so scrolling back up never re-triggers a fetch/flash.
+let rootEl = $state();
+let inView = $state(eager);
+
+onMount(() => {
+  if (inView) return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        inView = true;
+        observer.disconnect();
+      }
+    },
+    { rootMargin: '1000px 0px 1000px 0px' }
+  );
+  observer.observe(rootEl);
+  return () => observer.disconnect();
+});
 
 let dateParse = timeParse("%Y-%m-%d")
 let dateFormat = timeFormat("%b %Y")
@@ -62,11 +89,13 @@ for (let i = 0; i < passCount; i++) {
 </script>
 
 <button
+  bind:this={rootEl}
   type="button"
   class="border-0 p-0 bg-transparent cursor-pointer w-full block relative"
   style='color:{borderColor};aspect-ratio:{outerW}/{outerH};'
   onclick={() => showText = !showText}
 >
+  {#if inView}
   <img
     class='cardy block'
     id={index}
@@ -78,6 +107,7 @@ for (let i = 0; i < passCount; i++) {
     decoding="async"
     fetchpriority={index < 3 ? "high" : "auto"}
   />
+  {/if}
 
   <svg class="sketchy-border" viewBox="{-FRAME_MARGIN} {-FRAME_MARGIN} {outerW} {outerH}" preserveAspectRatio="none" aria-hidden="true">
     {#each sketchyPaths as p}

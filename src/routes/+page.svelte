@@ -26,6 +26,17 @@ let pageLimit = 9
 let sortBy = $state()
 sortBy = 'Random'
 
+// Switching sort order swaps out the whole feed (see the {#key} below), so
+// jump back to the top rather than leaving the view scrolled deep into a
+// now-unrelated set of images.
+let previousSortBy = sortBy;
+$effect(() => {
+  if (mounted && sortBy !== previousSortBy) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  previousSortBy = sortBy;
+});
+
 // const options = ['Random', 'Newest', 'Oldest', 'Favs']
 const options = ['Random', 'Date', 'Select']
 
@@ -124,12 +135,28 @@ function sorter(array, how){
 
 <!-- <div id='Biggest' bind:clientWidth={containerWidth}> -->
 
-<div class="container mx-auto">
+<div class="container mx-auto top-bar pb-2">
     <Radio {options} bind:sortBy={sortBy}/>
 </div>
     {#key `${sortBy}-${mounted}`}
     <Imageset {pageLimit} datah={sorter(filteredData, sortBy)} />
     {/key}
+
+<style>
+    /* Images scroll underneath this bar; it stays pinned to the top of the
+       screen instead of scrolling away with the feed. */
+    .top-bar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        /* Cancels the layout's `.m-5` top margin (1.25rem), which otherwise
+           leaves a gap above the bar on first paint that only goes away
+           once you scroll far enough for sticky positioning to kick in. */
+        margin-top: -1.25rem;
+        background: var(--color-background);
+        border-bottom: 2px solid var(--color-ui-accent);
+    }
+</style>
 
 
 <!-- </div> -->

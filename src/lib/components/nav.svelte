@@ -1,7 +1,11 @@
 <script>
     export let upDown = 'down'
 
-    let csso = upDown.toLowerCase() == 'down' ? 'border-top: 2px solid var(--color-ui-accent);margin-top:1.25rem;padding-top:0.5rem;display:inline-block;' : 'border-bottom: 2px solid var(--color-ui-accent);margin-bottom:1.25rem;padding-bottom:0.5rem;display:inline-block;'
+    // No margin-top on the 'down' (sticky bottom bar) case: this nav sits in
+    // a sticky, solid-background wrapper now, and that margin used to leave
+    // a gap above the border line where the page background showed through
+    // instead of the bar. The border line should be the top edge of the bar.
+    let csso = upDown.toLowerCase() == 'down' ? 'border-top: 2px solid var(--color-ui-accent);padding-top:0.5rem;display:inline-block;' : 'border-bottom: 2px solid var(--color-ui-accent);margin-bottom:1.25rem;padding-bottom:0.5rem;display:inline-block;'
 </script>
 
 <!-- <div class='text-center'>
@@ -24,7 +28,7 @@
 </div> -->
 
 
-<div class="nav-wrap">
+<div class="nav-wrap pb-2">
   <div class="navblock" style={csso}>
     <ul class="navlinks">
       <li><a rel="me" href="/">scribbles</a></li>
@@ -41,6 +45,12 @@
   <style>
       .nav-wrap {
           text-align: center;
+          /* Pinned to the bottom of the screen — the image feed scrolls
+             underneath it rather than pushing it off screen. */
+          position: sticky;
+          bottom: 0;
+          z-index: 30;
+          background: var(--color-background);
       }
 
       .navblock {
@@ -56,7 +66,8 @@
           display: flex;
           justify-content: center;
           flex-wrap: wrap;
-          gap: 1.5rem;
+          gap: 1.1rem;
           font-weight: 600;
+          font-size: var(--bar-font-size);
       }
   </style>

@@ -8,6 +8,14 @@
       "_internal.js"
     ]
   },
+  "_Seo.js": {
+    "file": "chunks/Seo.js",
+    "name": "Seo",
+    "imports": [
+      "_index2.js",
+      "_context.js"
+    ]
+  },
   "_context.js": {
     "file": "chunks/context.js",
     "name": "context"
@@ -56,7 +64,7 @@
       "_context.js"
     ],
     "css": [
-      "_app/immutable/assets/radio.3j5tGBDX.css"
+      "_app/immutable/assets/radio.CXLNCSi6.css"
     ]
   },
   "node_modules/@sveltejs/kit/src/runtime/components/svelte-5/error.svelte": {
@@ -97,7 +105,7 @@
       "_html.js"
     ],
     "css": [
-      "_app/immutable/assets/_layout.BSAFY67e.css"
+      "_app/immutable/assets/_layout.bXlh8PUM.css"
     ]
   },
   "src/routes/+page.js": {
@@ -113,10 +121,11 @@
     "isEntry": true,
     "imports": [
       "_index2.js",
-      "_radio.js"
+      "_radio.js",
+      "_Seo.js"
     ],
     "css": [
-      "_app/immutable/assets/_page.BkfkC1Vg.css"
+      "_app/immutable/assets/_page.AZSnMRGH.css"
     ]
   },
   "src/routes/about/+page.js": {
@@ -132,6 +141,7 @@
     "isEntry": true,
     "imports": [
       "_index2.js",
+      "_Seo.js",
       "_html.js"
     ],
     "css": [
@@ -145,15 +155,6 @@
     "isEntry": true,
     "imports": [
       "_index.js"
-    ]
-  },
-  "src/routes/dash/+page.svelte": {
-    "file": "entries/pages/dash/_page.svelte.js",
-    "name": "entries/pages/dash/_page.svelte",
-    "src": "src/routes/dash/+page.svelte",
-    "isEntry": true,
-    "imports": [
-      "_index2.js"
     ]
   },
   "src/routes/journalism/+page.js": {
@@ -170,6 +171,7 @@
     "imports": [
       "_index2.js",
       "_radio.js",
+      "_Seo.js",
       "_context.js"
     ],
     "css": [

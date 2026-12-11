@@ -5,7 +5,7 @@ function Radio($$renderer, $$props) {
     let options = $$props["options"];
     let sortBy = $$props["sortBy"];
     const slugify = (str = "") => str.toLowerCase().replace(/ /g, "-").replace(/\./g, "");
-    $$renderer2.push(`<div id="sortRow" class="flex justify-between text-l font-semibold px-10 svelte-maauej" style="padding-top:0.5rem;"><!--[-->`);
+    $$renderer2.push(`<div id="sortRow" class="flex justify-between font-semibold px-10 svelte-maauej" style="padding-top:0.5rem;"><!--[-->`);
     const each_array = ensure_array_like(
       // $:console.log(userSelected)
       options

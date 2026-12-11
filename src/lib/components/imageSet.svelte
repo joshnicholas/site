@@ -1,18 +1,31 @@
 <!-- Pagination Component (Svelte 5) -->
 <script>
-  import { onMount } from 'svelte';
   import Card from '$lib/components/card.svelte'
-  import IndexSlider from '$lib/components/IndexSlider.svelte'
+  // import IndexSlider from '$lib/components/IndexSlider.svelte' // slider removed from the page, kept for possible reuse
+  import InfiniteScrollSentinel from '$lib/components/InfiniteScrollSentinel.svelte'
 
   let { datah, pageLimit, isSortTime = false } = $props();
 
   let firstImage = $state(0);
   let lastImage = $state(Math.min(pageLimit, datah?.length ?? 0));
   let lenno = $state(datah?.length ?? 0);
-  let rows = $state(datah ? datah.slice(0, Math.min(pageLimit, datah.length)) : []);
   let scrolly = $state();
   let scrollBottom = $state();
   let currentIndex = $state(0);
+
+  // Infinite scroll: render images in growing batches instead of all at
+  // once. The component itself is recreated on sort change (see the {#key}
+  // in +page.svelte), so a fresh batch size on mount is enough — no need to
+  // watch `datah` for changes here.
+  const INFINITE_BATCH = pageLimit;
+  let renderCount = $state(Math.min(INFINITE_BATCH, datah?.length ?? 0));
+  let rows = $derived(datah ? datah.slice(0, renderCount) : []);
+
+  function loadMore() {
+    if (datah && renderCount < datah.length) {
+      renderCount = Math.min(renderCount + INFINITE_BATCH, datah.length);
+    }
+  }
 
   // Split rows into 3 columns round-robin for staggered desktop layout
   const columns = $derived([
@@ -29,7 +42,11 @@
   // layout) never overlaps the slider above it or the buttons below it.
   let clusterClearance = $state(0);
   $effect(() => {
-    rows; // depend on rows so it re-randomises on each page/sort change
+    // Rolled once on mount (the component is recreated on sort change via the
+    // {#key} in +page.svelte, so a fresh roll there is enough). Previously
+    // this depended on `rows` directly, which re-rolled — and visibly
+    // shifted every already-loaded column — every time the infinite-scroll
+    // batch grew.
     const max = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--column-stagger')) || 20;
     const bandCenters = [-max / 2, 0, max / 2].sort(() => Math.random() - 0.5);
     const jitter = max / 12; // max drift toward a neighboring band is max/12 + max/12 = max/6, well under the max/2 band spacing
@@ -51,12 +68,14 @@
   //   }
   // });
 
-  onMount(() => {
-    if (datah) {
-      lenno = datah.length;
-      rows = datah.slice(firstImage, lastImage);
-    }
-  });
+  // Superseded by the `renderCount`-driven `rows` derived above — `rows` is
+  // no longer a plain $state that can be reassigned here.
+  // onMount(() => {
+  //   if (datah) {
+  //     lenno = datah.length;
+  //     rows = datah.slice(firstImage, lastImage);
+  //   }
+  // });
 
   function handlePrevClick() {
     firstImage -= pageLimit;
@@ -76,38 +95,38 @@
   // });
 
 
-$effect(() => {
-  if (!datah || typeof currentIndex !== 'number') return;
-
-  const totalLength = datah.length;
-  const imagesPerPage = pageLimit;
-
-  if (totalLength <= imagesPerPage) {
-    // If we have pageLimit or fewer total images, show them all
-    lenno = totalLength;
-    rows = datah;
-    firstImage = 0;
-    lastImage = totalLength;
-    return;
-  }
-
-  // Simple approach: start index equals currentIndex, show pageLimit consecutive images
-  const startIndex = currentIndex;
-  const endIndex = Math.min(currentIndex + pageLimit, totalLength);
-
-  // If we can't show pageLimit full images from currentIndex, shift back
-  const finalStartIndex = endIndex - startIndex < pageLimit ? Math.max(0, totalLength - pageLimit) : startIndex;
-  const finalEndIndex = finalStartIndex + pageLimit;
-
-  // Debug logging
-  // console.log(`currentIndex: ${currentIndex}, finalStartIndex: ${finalStartIndex}, finalEndIndex: ${finalEndIndex}`);
-
-  // Update state variables
-  lenno = totalLength;
-  rows = datah.slice(finalStartIndex, finalEndIndex);
-  firstImage = finalStartIndex;
-  lastImage = finalEndIndex;
-});
+// Superseded by infinite scroll (`renderCount` + InfiniteScrollSentinel below).
+// This drove `rows` off the IndexSlider's `currentIndex`, which no longer
+// applies now that the slider/prev-next controls are out of the page flow.
+// $effect(() => {
+//   if (!datah || typeof currentIndex !== 'number') return;
+//
+//   const totalLength = datah.length;
+//   const imagesPerPage = pageLimit;
+//
+//   if (totalLength <= imagesPerPage) {
+//     // If we have pageLimit or fewer total images, show them all
+//     lenno = totalLength;
+//     rows = datah;
+//     firstImage = 0;
+//     lastImage = totalLength;
+//     return;
+//   }
+//
+//   // Simple approach: start index equals currentIndex, show pageLimit consecutive images
+//   const startIndex = currentIndex;
+//   const endIndex = Math.min(currentIndex + pageLimit, totalLength);
+//
+//   // If we can't show pageLimit full images from currentIndex, shift back
+//   const finalStartIndex = endIndex - startIndex < pageLimit ? Math.max(0, totalLength - pageLimit) : startIndex;
+//   const finalEndIndex = finalStartIndex + pageLimit;
+//
+//   // Update state variables
+//   lenno = totalLength;
+//   rows = datah.slice(finalStartIndex, finalEndIndex);
+//   firstImage = finalStartIndex;
+//   lastImage = finalEndIndex;
+// });
 
 </script>
 
@@ -133,17 +152,19 @@ $effect(() => {
   </button>
 </div> -->
 
+<!-- Replaced by infinite scroll — kept here rather than deleted in case we
+     want a scrubber back for jumping to a specific image.
 <div class="container mx-auto pb-2.5">
 
 <IndexSlider sortedData={datah} bind:selectedIndex={currentIndex} {scrolly} />
 </div>
-
+-->
 
 <!-- Mobile: single column -->
 <div class="container mx-auto md:hidden">
   {#each rows as row, index (row.webp_path)}
     <div class="mb-5">
-      <Card {index} {row} {currentIndex} selected={currentIndex === (firstImage + index)}/>
+      <Card {index} {row} eager={index < pageLimit} {currentIndex} selected={currentIndex === (firstImage + index)}/>
     </div>
   {/each}
 </div>
@@ -157,7 +178,7 @@ $effect(() => {
     <div class="flex-1" style="transform: translateY({columnOffsets[c]}px)">
       {#each col as { row, i } (row.webp_path)}
         <div class="mb-5">
-          <Card index={i} {row} {currentIndex} selected={currentIndex === (firstImage + i)}/>
+          <Card index={i} {row} eager={i < pageLimit} {currentIndex} selected={currentIndex === (firstImage + i)}/>
         </div>
       {/each}
     </div>
@@ -165,6 +186,8 @@ $effect(() => {
 </div>
 
 
+<!-- Replaced by infinite scroll — kept here rather than deleted in case we
+     want manual paging back as a fallback.
 <div class="container mx-auto pb-2.5">
 
 <div class="mt-1.5 w-full flex items-center justify-between py-2.5">
@@ -196,6 +219,11 @@ $effect(() => {
 </div>
 
 </div>
+-->
+
+<!-- Grows `renderCount` in batches as this comes into view, instead of
+     rendering every image in the set up front. -->
+<InfiniteScrollSentinel onIntersect={loadMore} />
 
 <!-- <div id='pagination' class='mx-auto flex items-center justify-between text-xl pt-10'>
   <button

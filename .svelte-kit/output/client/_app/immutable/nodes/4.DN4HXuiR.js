@@ -1,0 +1,1 @@
+import{r as o}from"../chunks/B90CZVMX.js";function e(){throw o(302,"https://joshnicholas.github.io/dash/")}const r=Object.freeze(Object.defineProperty({__proto__:null,load:e},Symbol.toStringTag,{value:"Module"}));export{r as universal};

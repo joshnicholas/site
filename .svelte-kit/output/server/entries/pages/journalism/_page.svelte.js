@@ -1,5 +1,6 @@
-import { G as head, K as attr, O as ensure_array_like, y as derived } from "../../../chunks/index2.js";
+import { K as attr, O as ensure_array_like, y as derived } from "../../../chunks/index2.js";
 import { R as Radio } from "../../../chunks/radio.js";
+import { S as Seo } from "../../../chunks/Seo.js";
 import { m as escape_html } from "../../../chunks/context.js";
 new Set(
   `a an and are as at be but by for from has have he in is it its of on or
@@ -40,10 +41,12 @@ function _page($$renderer, $$props) {
     let $$settled = true;
     let $$inner_renderer;
     function $$render_inner($$renderer3) {
-      head("2qnehn", $$renderer3, ($$renderer4) => {
-        $$renderer4.push(`<meta name="description" content="Journalism"/>`);
+      Seo($$renderer3, {
+        title: "Journalism — Josh Nicholas",
+        description: "Data journalism and interactive stories by Josh Nicholas for The Guardian, ABC News and other outlets.",
+        path: "/journalism"
       });
-      $$renderer3.push(`<div>`);
+      $$renderer3.push(`<!----> <div>`);
       Radio($$renderer3, {
         options: viewOptions,
         get sortBy() {
