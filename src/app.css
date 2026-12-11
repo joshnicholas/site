@@ -10,7 +10,7 @@
     --image-border-width: 10px;
     --color-ui-accent: #ffbb95;
     --color-slider: #ffbb95;
-    --column-stagger: 20px;
+    --column-stagger: 10px;
     /* Shared by the bottom nav links and the top sort-radio labels, so the
        two bars always read at the same size. Slightly below the 1rem
        default so the nav links fit on one line on narrow phones. */
@@ -20,6 +20,7 @@
 @media (min-width: 768px) {
     :root {
         --image-border-width: 5px;
+        --column-stagger: 35px;
     }
 }
 

@@ -41,7 +41,7 @@ let isNotMobile = $derived(innerWidth >= mobileBreakpoint);
 />
 
 <svelte:head>
-  {@html `<style>body { background-color: ${backgroundColor} !important; --color-link: ${linkColor}; --color-ui-accent: ${linkColor}; --image-border-color: ${linkColor}; }</style>`}
+  {@html `<style>body { background-color: ${backgroundColor} !important; --color-background: ${backgroundColor}; --color-link: ${linkColor}; --color-ui-accent: ${linkColor}; --image-border-color: ${linkColor}; }</style>`}
 </svelte:head>
 
 <svelte:window bind:innerWidth />

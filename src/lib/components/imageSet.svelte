@@ -34,12 +34,12 @@
     rows.map((row, i) => ({ row, i })).filter((_, i) => i % 3 === 2),
   ]);
 
-  // Random stagger offsets (relative to a vertically centered row) — re-roll whenever rows changes.
+  // Random stagger offsets (relative to the top-aligned row) — re-roll whenever rows changes.
   // Columns are assigned to three non-overlapping bands (shuffled) with jitter kept small enough
   // that adjacent bands can never touch, so the columns can never all land flush with each other.
   let columnOffsets = $state([0, 0, 0]);
   // Reserved space above/below the row so the most-offset column (translateY doesn't affect
-  // layout) never overlaps the slider above it or the buttons below it.
+  // layout) never overlaps the bar above it or the nav below it.
   let clusterClearance = $state(0);
   $effect(() => {
     // Rolled once on mount (the component is recreated on sort change via the
@@ -48,9 +48,15 @@
     // shifted every already-loaded column — every time the infinite-scroll
     // batch grew.
     const max = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--column-stagger')) || 20;
+    const min = 10; // smallest allowed |offset| — no column should ever land visually flush with the rest
     const bandCenters = [-max / 2, 0, max / 2].sort(() => Math.random() - 0.5);
     const jitter = max / 12; // max drift toward a neighboring band is max/12 + max/12 = max/6, well under the max/2 band spacing
-    columnOffsets = bandCenters.map((center) => center + (Math.random() * 2 - 1) * jitter);
+    columnOffsets = bandCenters.map((center) => {
+      const offset = center + (Math.random() * 2 - 1) * jitter;
+      // The middle band (and a jittered outer band, on a small enough --column-stagger)
+      // can otherwise dip under the minimum — clamp up to it, keeping the sign.
+      return Math.abs(offset) < min ? Math.sign(offset || 1) * min : offset;
+    });
     clusterClearance = max / 2 + jitter; // largest possible |offset|
   });
 
@@ -171,7 +177,7 @@
 
 <!-- Desktop: 3 explicit staggered columns -->
 <div
-  class="container mx-auto hidden md:flex gap-5 items-center"
+  class="container mx-auto hidden md:flex gap-5 items-start"
   style="padding-top: {clusterClearance}px; padding-bottom: {clusterClearance}px"
 >
   {#each columns as col, c}

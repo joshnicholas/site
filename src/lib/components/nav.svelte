@@ -51,6 +51,12 @@
           bottom: 0;
           z-index: 30;
           background: var(--color-background);
+          /* Cancels the layout's `.m-5` bottom margin (1.25rem), which otherwise
+             leaves a gap below the bar — invisible on long pages where you scroll
+             past it, but visible as a solid-colour strip on short pages like /about
+             where the page fits in one viewport. Mirrors the homepage top bar's
+             `margin-top: -1.25rem` for the same `.m-5`. */
+          margin-bottom: -1.25rem;
       }
 
       .navblock {
