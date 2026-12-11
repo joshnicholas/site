@@ -36,7 +36,7 @@
 
 	let searchTerm = $state('');
 	let page = $state(0);
-	const pageSize = 10;
+	const pageSize = 7;
 
 	let searching = $state(false);
 	let searchResults = $state(null); 
@@ -107,7 +107,7 @@
 
 	<Radio options={viewOptions} bind:sortBy={viewMode} />
 
-	<div class="mb-10 mt-10 relative w-3/4 mx-auto">
+	<div class="mb-5 mt-5 relative w-3/4 mx-auto">
 		<input
 			type="text"
 			bind:value={searchTerm}
