@@ -85,11 +85,10 @@ let isNotMobile = $derived(innerWidth >= mobileBreakpoint);
 
       <!-- <p>I also use this site to <a href='https://joshnicholas.com/tinkering'>tinker</a> and learn new things. Things may randomly break.</p><br> -->
               
-      <ul class='list-disc list-inside mb-5'>
-      <li><a href="https://links.joshnicholas.com/rss" rel="me">links rss</a></li>
+      <!-- <ul class='list-disc list-inside mb-5'>
       <li><a rel='me' href="https://joshnicholas.blog/feed">blog rss</a></li>
-      </ul>
-
+      </ul> -->
+      You can find an rss feed for my posts, scribbles and articles <a rel='me' href="https://joshnicholas.blog/feed">here</a>.
 
       <!-- <p><a href='https://www.instagram.com/joshcnicholas' target='_blank' rel="me">Insta</a>.</p>  -->
 
