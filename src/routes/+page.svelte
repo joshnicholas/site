@@ -8,7 +8,7 @@ let { data, imageDataArray } = $props();
 
 import { setContext } from 'svelte';
 
-import Radio from '$lib/components/radio.svelte'
+import TopBar from '$lib/components/TopBar.svelte'
 import { shuffle, descending, ascending } from 'd3-array';
 import { timeParse } from 'd3-time-format'
 
@@ -38,7 +38,7 @@ $effect(() => {
 });
 
 // const options = ['Random', 'Newest', 'Oldest', 'Favs']
-const options = ['Random', 'Date', 'Select']
+const options = ['Random', 'Date', 'Selected']
 
 // let containerWidth = $state();
 
@@ -113,7 +113,7 @@ function sorter(array, how){
     // } 
     
     
-    else if (how.toLowerCase() == 'select'){
+    else if (how.toLowerCase() == 'selected'){
         
         let keep = [... new Set(feature.map(d => d))]
         // console.log("keep: ", keep)
@@ -135,29 +135,10 @@ function sorter(array, how){
 
 <!-- <div id='Biggest' bind:clientWidth={containerWidth}> -->
 
-<div class="container mx-auto top-bar pb-2">
-    <Radio {options} bind:sortBy={sortBy}/>
-</div>
+<TopBar label="Sort/filter:" {options} bind:value={sortBy} />
     {#key `${sortBy}-${mounted}`}
     <Imageset {pageLimit} datah={sorter(filteredData, sortBy)} />
     {/key}
-
-<style>
-    /* Images scroll underneath this bar; it stays pinned to the top of the
-       screen instead of scrolling away with the feed. */
-    .top-bar {
-        position: sticky;
-        top: 0;
-        z-index: 30;
-        /* Cancels the layout's `.m-5` top margin (1.25rem), which otherwise
-           leaves a gap above the bar on first paint that only goes away
-           once you scroll far enough for sticky positioning to kick in. */
-        margin-top: -1.25rem;
-        background: var(--color-background);
-        border-bottom: 2px solid var(--color-ui-accent);
-    }
-</style>
-
 
 <!-- </div> -->
 

@@ -1,13 +1,13 @@
 <script>
 	import MiniSearch from 'minisearch';
 	import { journoSearchOptions, journoQueryOptions } from '$lib/journoSearchOptions.js';
-	import Radio from '$lib/components/radio.svelte';
+	import TopBar from '$lib/components/TopBar.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 
 	/** @type {{ data: import('./$types').PageData }} */
 	let { data } = $props();
 
-	// URLs of the articles to show by default when "Select" is chosen.
+	// URLs of the articles to show by default when "Selected" is chosen.
 	const selectedLinks = [
 		'https://www.theguardian.com/australia-news/2025/mar/22/tourists-watercolours-and-the-sad-still-star-sketching-the-route-35-tram-showed-me-a-melbourne-i-had-never-really-noticed',
 		'https://www.theguardian.com/news/datablog/2022/may/19/reality-cheque-we-taught-ai-artificial-intelligence-to-spot-the-most-used-props-australian-federal-election-2022',
@@ -26,8 +26,8 @@
 	// 'https://www.theguardian.com/australia-news/ng-interactive/2023/jan/30/how-immigration-changed-australia-an-interactive-journey-through-history'
 	// https://www.theguardian.com/world/2021/jun/09/australian-mining-companies-have-paid-little-or-no-corporate-income-tax-in-png-despite-huge-profits
 
-	const viewOptions = ['Select', 'All'];
-	let viewMode = $state('Select');
+	const viewOptions = ['All', 'Selected'];
+	let viewMode = $state('All');
 
 	$effect(() => {
 		viewMode;
@@ -102,33 +102,23 @@
 	path="/journalism"
 />
 
+<svelte:head>
+	{@html `<style>body { background-color: #883838 !important; --color-background: #883838; }</style>`}
+</svelte:head>
+
 <div>
 	<!-- <h1 class="text-2xl font-bold text-center mb-6">Journalism</h1> -->
 
-	<Radio options={viewOptions} bind:sortBy={viewMode} />
+	<TopBar
+		label="Sort/filter:"
+		options={viewOptions}
+		bind:value={viewMode}
+		search
+		bind:searchValue={searchTerm}
+		searchPlaceholder="Search headline, tags, article text..."
+	/>
 
-	<div class="mb-5 mt-5 relative w-3/4 mx-auto">
-		<input
-			type="text"
-			bind:value={searchTerm}
-			placeholder="Search headline, tags, article text..."
-			class="w-full px-4 py-2 pr-8 bg-transparent text-[color:var(--color-text)] placeholder-[color:var(--color-text)] focus:outline-none"
-			style="border-bottom: 2px solid var(--color-ui-accent);"
-		/>
-		{#if searchTerm}
-			<button
-				type="button"
-				aria-label="Clear search"
-				class="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer hover:opacity-70 select-none"
-				style="color: #baa9d4;"
-				onclick={() => (searchTerm = '')}
-			>
-				&times;
-			</button>
-		{/if}
-	</div>
-
-	<div class="overflow-x-auto">
+	<div class="overflow-x-auto md:mt-12">
 		<table class="w-full text-left border-collapse">
 			<thead>
 				<!-- <tr style="border-bottom: 2px solid var(--color-ui-accent);">
@@ -138,7 +128,7 @@
 			</thead>
 			<tbody>
 				{#each paged as row}
-					<tr style="border-bottom: 1px solid var(--image-border-color);">
+					<tr style="border-bottom: 1px solid var(--color-ui-accent);">
 						<td class="px-3 py-2">
 							{#if row.url}
 								<a href={row.url} target="_blank" rel="noopener">{row.headline}</a>
@@ -149,7 +139,7 @@
 								<span>({row.Site})</span>
 							{/if}
 						</td>
-						<td class="px-3 py-2 whitespace-nowrap" style="color: #baa9d4">{formatDate(row.published_date)}</td>
+						<td class="px-3 py-2 whitespace-nowrap" style="color: #FFB5B5">{formatDate(row.published_date)}</td>
 					</tr>
 				{/each}
 				{#if rows.length === 0}
