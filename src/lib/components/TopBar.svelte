@@ -1,15 +1,19 @@
 <script>
 	// Shared sticky control bar. Used blank (just the rule), with radio pills
-	// (main page), or with radio pills + a search box (journalism page) — see
-	// joshnicholas.blog's copy of this same file for a fourth shape (search +
-	// many categories). Whatever combination is passed in, the bar always
-	// renders at the same height and the rule always lands at the same
-	// distance from the top of the page, because the row below reserves a
-	// fixed min-height and every control inside it shares one explicit
-	// line-height/padding-top instead of relying on each element's own
-	// (inconsistent) default line box.
+	// (main page), with radio pills + a search box (journalism page), or with
+	// a native <select> dropdown + a search box (joshnicholas.blog's
+	// homepage — too many categories to read comfortably as pills). Whatever
+	// combination is passed in, the bar always renders at the same height and
+	// the rule always lands at the same distance from the top of the page,
+	// because the row below reserves a fixed min-height and every control
+	// inside it shares one explicit line-height/padding-top instead of
+	// relying on each element's own (inconsistent) default line box.
 	let {
 		options = null,
+		// Alternative to `options`/radio pills for when there are too many
+		// choices to read comfortably as pills (e.g. a long category list) —
+		// renders a native <select> instead, bound to the same `value`.
+		dropdownOptions = null,
 		value = $bindable(''),
 		search = false,
 		searchValue = $bindable(''),
@@ -55,6 +59,14 @@
 			</div>
 		{/if}
 
+		{#if dropdownOptions}
+			<select class="dropdown" bind:value>
+				{#each dropdownOptions as option}
+					<option value={option}>{option}</option>
+				{/each}
+			</select>
+		{/if}
+
 		{#if search}
 			<div class="search-wrap">
 				<input
@@ -95,6 +107,8 @@
 	}
 
 	.label {
+		flex: 0 0 auto;
+		white-space: nowrap;
 		padding-top: 0.5rem;
 		line-height: 1.5;
 		font-weight: 400;
@@ -104,11 +118,10 @@
 
 	.row {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		align-items: center;
-		/* On mobile this is the vertical gap between wrapped rows (e.g.
-		   pills above search) — half the desktop horizontal gap between
-		   pills and search, set back below at the md breakpoint. */
+		/* Smaller on mobile to leave more room for the search box; set back
+		   up at the md breakpoint below. */
 		gap: 0.75rem;
 		opacity: var(--bar-opacity, 1);
 		/* 0.5rem padding-top + a 1.5 line-height at this bar's font-size —
@@ -121,15 +134,12 @@
 	.pills {
 		display: flex;
 		align-items: center;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		gap: 2.5rem;
-		/* Grows to fill whatever room is left on the row (next to the label,
-		   if there is one) rather than claiming the full row width itself —
-		   otherwise a label sharing the row would get pushed onto its own
-		   line, forcing an extra wrap that has nothing to do with the search
-		   box stacking on mobile. */
-		flex: 1 1 auto;
-		min-width: 0;
+		/* Never shrinks (flex-shrink: 0) and never wraps — the search box (if
+		   any) is the one thing that gives up width, so the pills themselves
+		   always stay on one line instead of the two options stacking. */
+		flex: 0 0 auto;
 		justify-content: flex-start;
 	}
 
@@ -169,10 +179,34 @@
 		transform: scale(1);
 	}
 
+	.dropdown {
+		box-sizing: border-box;
+		/* Never shrinks, same reasoning as .pills above. */
+		flex: 0 0 auto;
+		padding: 0.5rem 1.5rem 0 0;
+		font-size: inherit;
+		font-weight: 600;
+		line-height: 1.5;
+		background: transparent;
+		color: var(--bar-accent);
+		border: none;
+		border-bottom: 1px solid var(--bar-accent);
+		border-radius: 0;
+		cursor: pointer;
+	}
+
+	.dropdown option {
+		color: initial;
+		background: initial;
+	}
+
 	.search-wrap {
 		position: relative;
-		flex: 1 1 200px;
-		min-width: 200px;
+		/* Absorbs all remaining row width (shrinking as low as needed on a
+		   narrow phone) so the label/pills/dropdown + search always fit on
+		   one line — the bar is never more than one line tall. */
+		flex: 1 1 auto;
+		min-width: 0;
 	}
 
 	.search-input {
@@ -222,10 +256,6 @@
 	@media (min-width: 768px) {
 		.row {
 			gap: 1.5rem;
-		}
-
-		.pills {
-			flex: 0 1 auto;
 		}
 	}
 </style>

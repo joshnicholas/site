@@ -46,7 +46,7 @@ let isNotMobile = $derived(innerWidth >= mobileBreakpoint);
 
 <svelte:window bind:innerWidth />
 
-<div class='mx-auto max-w-[800px] min-h-[425px]'>
+<div class='min-h-[425px]'>
 
   <!-- {#if !isNotMobile}
   <Navvy upDown='up'/>
@@ -56,7 +56,7 @@ let isNotMobile = $derived(innerWidth >= mobileBreakpoint);
 {/if} -->
 
 
-  <div class="block max-w-3xl display:block">
+  <div class="block display:block">
     <!-- class="prose w-full rounded" -->
     <div class='float-left lg:w-1/3  prose mr-0 sm:mr-2 mb-1 sm:mb-0'>
     <!-- <img alt='about image' src='/about.png' class="max-w-50px rounded"/> -->

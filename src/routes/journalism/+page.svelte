@@ -110,7 +110,6 @@
 	<!-- <h1 class="text-2xl font-bold text-center mb-6">Journalism</h1> -->
 
 	<TopBar
-		label="Sort/filter:"
 		options={viewOptions}
 		bind:value={viewMode}
 		search
@@ -118,7 +117,7 @@
 		searchPlaceholder="Search headline, tags, article text..."
 	/>
 
-	<div class="overflow-x-auto md:mt-12">
+	<div class="overflow-x-auto mt-12">
 		<table class="w-full text-left border-collapse">
 			<thead>
 				<!-- <tr style="border-bottom: 2px solid var(--color-ui-accent);">

@@ -135,7 +135,7 @@ function sorter(array, how){
 
 <!-- <div id='Biggest' bind:clientWidth={containerWidth}> -->
 
-<TopBar label="Sort/filter:" {options} bind:value={sortBy} />
+<TopBar label="Sort:" {options} bind:value={sortBy} />
     {#key `${sortBy}-${mounted}`}
     <Imageset {pageLimit} datah={sorter(filteredData, sortBy)} />
     {/key}
