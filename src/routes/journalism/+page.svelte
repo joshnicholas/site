@@ -103,7 +103,7 @@
 />
 
 <svelte:head>
-	{@html `<style>body { background-color: #883838 !important; --color-background: #883838; }</style>`}
+	{@html `<style>body { background-color: ${data.background} !important; --color-background: ${data.background}; }</style>`}
 </svelte:head>
 
 <div>
@@ -115,6 +115,7 @@
 		search
 		bind:searchValue={searchTerm}
 		searchPlaceholder="Search headline, tags, article text..."
+		background={data.background}
 	/>
 
 	<div class="overflow-x-auto mt-12">

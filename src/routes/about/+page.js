@@ -2,6 +2,14 @@ export const prerender = true;
 export const ssr = true;
 // import data from '$lib/data/sortedtenscolours.json'
 
+/** @type {import('./$types').PageLoad} */
+export async function load() {
+	// Matches the colour this page's own <svelte:head> override sets (see
+	// +page.svelte's `backgroundColor`) — the root layout reads it from
+	// $page.data so the shared footer nav can take it as a literal
+	// `background` prop too (see +layout.svelte).
+	return { background: '#4E5E6E' };
+}
 
 /** @type {import('./$types').PageLoad} */
 

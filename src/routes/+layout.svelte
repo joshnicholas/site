@@ -2,6 +2,14 @@
 	import '../app.css'
 
 	  import Navvy from '$lib/components/nav.svelte'
+	  import { page } from '$app/stores'
+	  import { bg as DEFAULT_BG } from '$lib/theme.js'
+
+	  // Pages that override the background (e.g. journalism, about) report it
+	  // via their `load` function's return value rather than the nav reading
+	  // `var(--color-background)` itself — see TopBar/nav's own comments for
+	  // why that CSS-var approach flickered.
+	  $: navBg = $page.data.background ?? DEFAULT_BG
 
   </script>
 
@@ -39,7 +47,7 @@
 			<slot />
 		</div>
 
-		<Navvy/>
+		<Navvy background={navBg}/>
 
 	</div>
 	

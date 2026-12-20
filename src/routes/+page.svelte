@@ -9,6 +9,7 @@ let { data, imageDataArray } = $props();
 import { setContext } from 'svelte';
 
 import TopBar from '$lib/components/TopBar.svelte'
+import { bg } from '$lib/theme.js'
 import { shuffle, descending, ascending } from 'd3-array';
 import { timeParse } from 'd3-time-format'
 
@@ -135,7 +136,7 @@ function sorter(array, how){
 
 <!-- <div id='Biggest' bind:clientWidth={containerWidth}> -->
 
-<TopBar label="Sort:" {options} bind:value={sortBy} />
+<TopBar label="Sort:" {options} bind:value={sortBy} background={bg} />
     {#key `${sortBy}-${mounted}`}
     <Imageset {pageLimit} datah={sorter(filteredData, sortBy)} />
     {/key}

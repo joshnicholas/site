@@ -21,7 +21,14 @@
 		// Text shown before the pills/search, e.g. "Sort/filter:".
 		label = null,
 		accent = 'var(--color-ui-accent)',
-		background = 'var(--color-background)',
+		// A literal colour, not `var(--color-background)` — this bar is
+		// `position: sticky` and paints before app.css's bundled stylesheet
+		// (or a page's own <svelte:head> override) is guaranteed to have
+		// applied, so a custom-property reference here used to briefly
+		// resolve to nothing and show the page's default background through.
+		// Callers should pass the actual colour (see $lib/theme.js, or the
+		// page's own override colour if it sets one).
+		background = '#5c506f',
 		// How much of the ancestor layout's top margin/padding to cancel so
 		// the bar sits flush against the true top of the page instead of
 		// leaving a gap above it. Site layout uses a `m-5` (1.25rem) wrapper;
