@@ -86,17 +86,24 @@
       }
 
       /* See the `wrapStyle` comment above — bleeds this bar's own background
-         colour below its real bottom edge, contiguously, to pre-cover the
-         strip iOS Safari's toolbar-collapse resize briefly reveals.
-         `background: inherit` forces inheritance of a property
-         (`background`) that isn't inherited by default, picking up
-         `.nav-wrap`'s inline colour. */
+         colour below the viewport's bottom edge, to pre-cover the strip iOS
+         Safari's toolbar-collapse resize briefly reveals. `background:
+         inherit` forces inheritance of a property (`background`) that isn't
+         inherited by default, picking up `.nav-wrap`'s inline colour.
+         `position: fixed` (anchored to the viewport, via `bottom` instead of
+         `top: 100%`) rather than `absolute` — an absolutely-positioned
+         descendant still counts toward its scrolling ancestor's scrollable
+         overflow even though it doesn't affect normal-flow sizing, which on
+         short pages like /about added 200px of extra scroll room and let
+         the sticky nav scroll away from the bottom once the page was
+         scrolled into that invisible overflow. A `fixed` element is
+         excluded from that calculation entirely, so it can't do that. */
       .nav-wrap::after {
           content: '';
-          position: absolute;
+          position: fixed;
           left: 0;
           right: 0;
-          top: 100%;
+          bottom: -200px;
           height: 200px;
           background: inherit;
           pointer-events: none;
