@@ -1,4 +1,6 @@
 <script>
+    import { onMount } from 'svelte'
+
     export let upDown = 'down'
     // A literal colour, not `var(--color-background)` — the 'down' case is
     // a `position: sticky` bar that paints before app.css's bundled
@@ -33,6 +35,27 @@
     // box shifted down, not a continuous fill — it left an uncovered gap
     // right at the edge where the flash actually happens.)
     $: wrapStyle = upDown.toLowerCase() == 'down' ? `background:${background};` : ''
+
+    // Belt-and-braces alongside the `::after` bleed above: the bleed only
+    // helps if the browser repaints this bar into its new bounds the
+    // instant the toolbar-collapse resize happens. If that repaint itself
+    // lags a frame (the actual mechanism some reports of this flash come
+    // down to), force one by nudging a layer-promoting style property on
+    // every `visualViewport` resize — reading `offsetHeight` in between
+    // forces the browser to apply it synchronously rather than batching it
+    // past the frame we're trying to catch.
+    let navEl
+    onMount(() => {
+        if (!window.visualViewport) return
+        const repaint = () => {
+            if (!navEl) return
+            navEl.style.transform = 'translateZ(0)'
+            void navEl.offsetHeight
+            navEl.style.transform = ''
+        }
+        window.visualViewport.addEventListener('resize', repaint)
+        return () => window.visualViewport.removeEventListener('resize', repaint)
+    })
 </script>
 
 <!-- <div class='text-center'>
@@ -55,7 +78,7 @@
 </div> -->
 
 
-<div class="nav-wrap pb-2" style={wrapStyle}>
+<div class="nav-wrap pb-2" style={wrapStyle} bind:this={navEl}>
   <div class="navblock" style={csso}>
     <ul class="navlinks">
       <li><a rel="me" href="/">scribbles</a></li>
