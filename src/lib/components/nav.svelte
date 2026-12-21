@@ -25,10 +25,14 @@
     // paints, which grows the visual viewport — during that resize a strip
     // below this bar's actual box can briefly show the page's own background
     // instead of the bar before `sticky` positioning catches up, reading as a
-    // flash of the page "underneath" the nav. A solid, unblurred box-shadow
-    // doesn't affect layout/box size, so it paints this bar's colour well
-    // past its real bottom edge to cover that strip too.
-    $: wrapStyle = upDown.toLowerCase() == 'down' ? `background:${background}; box-shadow:0 200px 0 0 ${background};` : ''
+    // flash of the page "underneath" the nav. The `::after` below (see
+    // <style>) paints this bar's colour into a block that starts exactly at
+    // its bottom edge and extends well past it, so that strip is already
+    // covered the instant the real viewport grows into it. (A box-shadow
+    // offset was tried first, but an offset shadow is a *duplicate* of the
+    // box shifted down, not a continuous fill — it left an uncovered gap
+    // right at the edge where the flash actually happens.)
+    $: wrapStyle = upDown.toLowerCase() == 'down' ? `background:${background};` : ''
 </script>
 
 <!-- <div class='text-center'>
@@ -79,6 +83,23 @@
              where the page fits in one viewport. Mirrors the homepage top bar's
              `margin-top: -1.25rem` for the same `.m-5`. */
           margin-bottom: -1.25rem;
+      }
+
+      /* See the `wrapStyle` comment above — bleeds this bar's own background
+         colour below its real bottom edge, contiguously, to pre-cover the
+         strip iOS Safari's toolbar-collapse resize briefly reveals.
+         `background: inherit` forces inheritance of a property
+         (`background`) that isn't inherited by default, picking up
+         `.nav-wrap`'s inline colour. */
+      .nav-wrap::after {
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 100%;
+          height: 200px;
+          background: inherit;
+          pointer-events: none;
       }
 
       .navblock {

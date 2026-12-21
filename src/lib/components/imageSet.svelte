@@ -21,10 +21,14 @@
   let renderCount = $state(Math.min(INFINITE_BATCH, datah?.length ?? 0));
   let rows = $derived(datah ? datah.slice(0, renderCount) : []);
 
+  // Returns whether it actually grew `renderCount` — lets the sentinel know
+  // when to stop re-checking (see InfiniteScrollSentinel.svelte).
   function loadMore() {
     if (datah && renderCount < datah.length) {
       renderCount = Math.min(renderCount + INFINITE_BATCH, datah.length);
+      return true;
     }
+    return false;
   }
 
   // Split rows into 3 columns round-robin for staggered desktop layout
